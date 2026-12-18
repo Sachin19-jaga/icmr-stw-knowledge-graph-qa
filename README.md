@@ -4,7 +4,7 @@ A Graph-RAG pipeline that answers clinical questions from **188 official ICMR St
 
 > Reference/demo tool built from public ICMR documents. Not medical advice and not a clinical decision-support system.
 
-<!-- Add a screenshot or GIF here: docs/demo.png -->
+![Web UI: cited answer, matched guidelines and source excerpts](docs/demo.png)
 
 ## Results
 | | |
