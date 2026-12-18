@@ -1,0 +1,73 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+import qa
+T = [("First line treatment for type 2 diabetes with HbA1c above 10%","Diabetes Mellitus Type 2"),
+("How to manage diabetic ketoacidosis in adults?","Diabetic Ketoacidosis"),
+("Which drugs are used for stable angina?","Stable Angina"),
+("Management of atrial fibrillation rate vs rhythm control","Atrial Fibrillation"),
+("Treatment of unstable angina NSTEMI antiplatelet","Unstable Angina"),
+("Stroke thrombolysis window and eligibility","Stroke"),
+("What is the dose of salbutamol in severe acute asthma exacerbation?","Asthma"),
+("COPD inhaler therapy and exacerbation management","Chronic Obstructive"),
+("Antiepileptic drugs for epilepsy in adults","Epilepsy"),
+("Child with fever, when to refer?","Fever In Children"),
+("Management of severe pneumonia in children","Severe Pneumonia"),
+("ORS and zinc for acute diarrhea in a child","Diarrhea"),
+("Dengue fever warning signs and fluid management","Dengue"),
+("Treatment of severe acute malnutrition with complications","Malnutrition"),
+("How to treat urinary tract infection empirically?","Uti"),
+("Renal and ureteric stones management","Stones"),
+("Acute urinary retention in men catheterisation","Retention"),
+("Acute kidney injury investigations","Acute Kidney Injury"),
+("Chronic kidney disease staging and management","Chronic Kidney Disease"),
+("Hypertension in adults first line drugs","Hypertension"),
+("Hypothyroidism levothyroxine dose","Hypothyroidism"),
+("Depression treatment antidepressant","Depression"),
+("Alcohol withdrawal management","Alcohol"),
+("Schizophrenia psychosis antipsychotic treatment","Psychosis"),
+("Anxiety disorder treatment","Anxiety"),
+("Management of scabies permethrin","Scabies"),
+("Treatment of psoriasis","Psoriasis"),
+("Ringworm tinea dermatophytosis treatment","Dermatophytoses"),
+("Urticaria management antihistamines","Urticaria"),
+("Vitiligo treatment","Vitiligo"),
+("Epistaxis first aid","Epistaxis"),
+("Management of acute rhinosinusitis","Acute Rhinosinusitis"),
+("Antenatal care first visit in pregnancy","Ante-Natal"),
+("Heavy menstrual bleeding treatment","Heavy Menstrual"),
+("Female infertility evaluation","Female Infertility"),
+("Treatment of cataract surgery","Cataract"),
+("Glaucoma management","Glaucoma"),
+("Diabetic retinopathy screening","Diabetic Retinopathy"),
+("Appendicitis diagnosis and treatment","Appendicitis"),
+("Gallstone disease cholecystectomy","Gall Stone"),
+("Head injury management GCS","Head Injury"),
+("Fracture neck of femur management","Neck Of Femur"),
+("Breast cancer workflow","Breast Cancer"),
+("Lung cancer diagnosis","Lung Cancer"),
+("Neonatal jaundice phototherapy","Neonatal Jaundice"),
+("Neonatal sepsis antibiotics","Sepsis In Neonates"),
+("Kawasaki disease IVIG","Kawasaki"),
+("Sickle cell disease hydroxyurea","Sickle Cell"),
+("Adult tubercular meningitis treatment","Tubercular Meningitis"),
+("ATT induced hepatitis management","Hepatitis"),
+("Acute rheumatic fever penicillin prophylaxis","Rheumatic"),
+("Heart failure drug therapy ARNI spironolactone","Heart Failure"),
+("Headache red flags migraine","Headache"),
+("Dementia diagnosis","Dementia"),
+("Liver failure management","Liver Failure"),
+("Low back pain","Lower Back Pain"),
+("Osteoarthritis of knee joint","Knee"),
+("Varicella herpes zoster acyclovir","Varicella"),
+("Acute limb ischemia","Acute Limb Ischemia"),
+("Aortic dissection acute aortic syndrome","Aortic"),
+]
+if __name__ == '__main__':
+    t1 = t3 = 0; bad = []
+    for q, exp in T:
+        gl, _ = qa.select_guidelines(q, 3)
+        names = [qa.guides[g]['name'].lower() for g, _ in gl]
+        h1 = bool(names) and exp.lower() in names[0]; h3 = any(exp.lower() in n for n in names)
+        t1 += h1; t3 += h3
+        if not h1: bad.append((q, exp, names[:3]))
+    n = len(T); print(f'top1 {t1}/{n} = {t1/n:.0%}   top3 {t3}/{n} = {t3/n:.0%}')
+    for b in bad: print('MISS', b)

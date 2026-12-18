@@ -1,0 +1,4 @@
+.env
+data/pdfs/
+data/app.log
+__pycache__/

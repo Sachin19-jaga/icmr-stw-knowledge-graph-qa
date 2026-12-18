@@ -1,0 +1,5 @@
+pymupdf
+networkx
+flask
+numpy
+neo4j

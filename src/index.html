@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICMR STW Clinical Q&A</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--mut:#5b6b82;--line:#e1e8f0;--pri:#0b6e99;--pri2:#e6f3f9;--ok:#1b7f4b;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212f;--ink:#e6edf5;--mut:#92a3b8;--line:#243447;--pri:#4cc2f0;--pri2:#13303f;--ok:#4cd08a;--warn:#f0b35a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#0b4f73,#0b6e99);color:#fff;padding:26px 16px 70px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+h1{margin:0 0 4px;font-size:24px}header p{margin:0;opacity:.85}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.stat{background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;font-size:13px}
+main{margin-top:-48px;padding-bottom:50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.ask{display:flex;gap:8px}.ask input{flex:1;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);outline:none}
+.ask input:focus{border-color:var(--pri)}
+button{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:0 22px;font-size:15px;font-weight:600;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+.chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}.chip{background:var(--pri2);color:var(--pri);border:0;border-radius:16px;padding:5px 12px;font-size:13px;font-weight:500;cursor:pointer}
+.chip:hover{filter:brightness(.95)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+.answer{font-size:16px}.answer p{margin:.4em 0}.answer ul{margin:.4em 0;padding-left:22px}
+.cite{background:var(--pri2);color:var(--pri);border-radius:4px;padding:0 5px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.g{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.g:last-child{border:0}
+.g a{color:var(--pri);font-weight:600;text-decoration:none}.bar{height:6px;border-radius:3px;background:var(--line);width:120px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.top{font-size:11px;background:var(--ok);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px}
+.ev{border-left:3px solid var(--pri);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0;transition:background .3s}
+.ev.hl{background:var(--pri2)}.meta{font-size:12px;color:var(--mut);margin-bottom:3px}.meta a{color:var(--pri)}
+.ents span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin:2px;font-size:12px}
+.warn{font-size:12.5px;color:var(--warn);text-align:center;margin-top:6px}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes s{to{transform:rotate(360deg)}}
+.badge{font-size:12px;color:var(--mut);float:right}
+</style></head><body>
+<header><div class="wrap"><h1>ICMR Standard Treatment Workflows - Clinical Q&amp;A</h1>
+<p>Knowledge-graph retrieval over official ICMR guidelines, with page-level citations</p><div class="stats" id="stats"></div></div></header>
+<main class="wrap">
+<div class="card"><form class="ask" id="f"><input id="q" autofocus autocomplete="off" placeholder="Ask a clinical question, e.g. When should a child with diarrhea be referred?"><button id="go">Ask</button></form>
+<div class="chips" id="chips"></div></div>
+<div id="out"></div>
+<div class="warn">Reference tool built from ICMR STWs. Not a substitute for clinical judgement.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EX=["First line treatment for type 2 diabetes with HbA1c above 10%","When should a child with diarrhea be referred?","Treatment of scabies","Management of severe pneumonia in children","Which drugs are used for stable angina?","Stroke thrombolysis window and eligibility","Antenatal care first visit in pregnancy","Dengue fever warning signs and fluid management"];
+$('#chips').innerHTML=EX.map(e=>`<button type="button" class="chip">${esc(e)}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.classList.contains('chip')){$('#q').value=e.target.textContent;ask()}};
+fetch('/stats').then(r=>r.json()).then(s=>{$('#stats').innerHTML=[`${s.nodes.toLocaleString()} nodes`,`${s.edges.toLocaleString()} edges`,`${s.kinds.Guideline} guidelines`,`${s.kinds.Drug} drugs`].map(x=>`<span class="stat">${x}</span>`).join('')});
+function md(t,n){ // minimal safe markdown: **bold**, bullets, [n] citations
+  let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g,(m,a)=>'['+a.split(/\s*,\s*/).map(i=>`<a class="cite" href="#ev${i}">${i}</a>`).join(' ')+']');
+  const out=[];let inl=false;for(const l of h.split('\n')){const b=l.match(/^\s*[*\-]\s+(.*)/);
+    if(b){if(!inl){out.push('<ul>');inl=true}out.push('<li>'+b[1]+'</li>')}else{if(inl){out.push('</ul>');inl=false}if(l.trim())out.push('<p>'+l+'</p>')}}
+  if(inl)out.push('</ul>');return out.join('')}
+async function ask(){const q=$('#q').value.trim();if(!q)return;$('#go').disabled=true;
+  $('#out').innerHTML='<div class="card"><span class="spin"></span>Searching the knowledge graph...</div>';
+  try{const j=await (await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})})).json();render(j)}
+  catch(e){$('#out').innerHTML='<div class="card">Something went wrong: '+esc(e)+'</div>'}$('#go').disabled=false}
+function render(j){const mx=Math.max(...j.guidelines.map(g=>g.score),.0001);
+  const llm=!(j.answer||'').includes(' [p.')&&!j.llm_error;
+  let h=`<div class="card"><h2>Answer<span class="badge">${llm?'AI-written from retrieved excerpts':'Quoted from guidelines'}</span></h2><div class="answer">${llm?md(j.answer):'<pre style="white-space:pre-wrap;font:inherit;margin:0">'+esc(j.answer)+'</pre>'}</div></div>`;
+  h+=`<div class="card"><h2>Matched guidelines</h2>${j.guidelines.map((g,i)=>`<div class="g"><span><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a>${i==0?'<span class="top">best match</span>':''}</span><span class="bar"><i style="width:${Math.round(100*g.score/mx)}%"></i></span></div>`).join('')}`;
+  if((j.linked_entities||[]).length)h+=`<div class="ents" style="margin-top:8px">Graph entities found: ${j.linked_entities.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`;
+  h+='</div>';
+  h+=`<div class="card"><h2>Source excerpts (${j.evidence.length})</h2>${j.evidence.map((e,i)=>`<div class="ev" id="ev${i+1}"><div class="meta"><b>[${i+1}]</b> ${esc(e.guideline)} &rsaquo; ${esc(e.section)} &middot; page ${e.page} &middot; <a href="${esc(e.url)}" target="_blank" rel="noopener">open PDF</a></div>${esc(e.text)}</div>`).join('')}</div>`;
+  $('#out').innerHTML=h}
+$('#f').onsubmit=e=>{e.preventDefault();ask()};
+document.addEventListener('click',e=>{const a=e.target.closest('.cite');if(a){const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('hl');setTimeout(()=>t.classList.remove('hl'),1800)}}});
+</script></body></html>
